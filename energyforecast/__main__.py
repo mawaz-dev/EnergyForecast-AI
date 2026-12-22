@@ -28,12 +28,43 @@ def main(argv=None):
     evaluate.add_argument("--methods", choices=ALL_METHODS, nargs="+", default=list(METHODS))
     evaluate.add_argument("--output", help="Write full evidence to a fresh JSON file")
     evaluate.add_argument("--report", help="Write summary to a fresh Markdown file")
+    train = commands.add_parser("train-model", help="Fit and serialize a verified ridge model")
+    train.add_argument("directory")
+    train.add_argument("model", help="Fresh model JSON file")
+    train.add_argument("--history-hours", type=int)
+    train.add_argument("--alpha", type=float, default=0.1)
+    reuse = commands.add_parser("predict-model", help="Reuse a matching serialized model")
+    reuse.add_argument("directory")
+    reuse.add_argument("model")
+    reuse.add_argument("--history-hours", type=int)
+    reuse.add_argument("--horizon", type=int, default=24)
+    reuse.add_argument("--output", help="Write result to a fresh JSON file")
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
             result = export_dataset(args.directory, args.seed, args.days)
         elif args.command == "verify":
             result, _ = read_verified(args.directory)
+        elif args.command in ("train-model", "predict-model"):
+            from pathlib import Path
+            from energyforecast.dataset import canonical
+            from energyforecast.learned import fit, predict
+            from energyforecast.model_io import read_model, write_model
+            manifest, rows = read_verified(args.directory)
+            cutoff = len(rows) if args.history_hours is None else args.history_hours
+            if not 1 <= cutoff <= len(rows):
+                raise ValueError("History hours must select a non-empty observed prefix")
+            if args.command == "train-model":
+                result = write_model(args.model, fit(rows[:cutoff], args.alpha))
+            else:
+                model, digest = read_model(args.model)
+                result = predict(model, rows[:cutoff], args.horizon)
+                result["model_sha256"] = digest
+                result["synthetic_only"] = True
+                result["dataset_sha256"] = manifest["files"]["observations.csv"]["sha256"]
+                if args.output:
+                    with Path(args.output).open("xb") as stream:
+                        stream.write(canonical(result))
         elif args.command == "backtest":
             from pathlib import Path
             from energyforecast.dataset import canonical

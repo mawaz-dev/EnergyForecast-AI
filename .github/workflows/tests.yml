@@ -67,3 +67,21 @@ jobs:
             artifacts/learned-backtest.json
             artifacts/learned-backtest.md
           if-no-files-found: error
+      - run: python -m energyforecast train-model artifacts/demo artifacts/ridge.json --history-hours 1440
+      - run: python -m energyforecast predict-model artifacts/demo artifacts/ridge.json --history-hours 1440 --horizon 24 --output artifacts/model-forecast.json
+      - run: python -m energyforecast forecast artifacts/demo --history-hours 1440 --method ridge_weekly --horizon 24 --output artifacts/direct-ridge.json
+      - run: |
+          python - <<'PY'
+          import json
+          saved = json.load(open("artifacts/model-forecast.json"))
+          direct = json.load(open("artifacts/direct-ridge.json"))
+          assert saved["predictions"] == direct["predictions"]
+          assert saved["training_sha256"] == direct["training_sha256"]
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: energyforecast-portable-model
+          path: |
+            artifacts/ridge.json
+            artifacts/model-forecast.json
+          if-no-files-found: error
