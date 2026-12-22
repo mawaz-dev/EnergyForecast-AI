@@ -37,3 +37,24 @@ jobs:
           name: energyforecast-baseline-predictions
           path: artifacts/forecast.json
           if-no-files-found: error
+      - run: python -m energyforecast backtest artifacts/demo --initial-hours 1440 --horizon 24 --output artifacts/backtest.json --report artifacts/backtest.md
+      - run: cmp docs/baseline-results.md artifacts/backtest.md
+      - run: |
+          python - <<'PY'
+          import json
+          data = json.load(open("artifacts/backtest.json"))
+          assert data["scored_hours_per_method"] == 720
+          assert len(data["windows"]) == 30
+          assert len(data["methods"]) == 4
+          for method in data["methods"].values():
+              rows = method["predictions"]
+              assert len(rows) == len({row["timestamp_utc"] for row in rows}) == 720
+              assert all(row["origin_utc"] < row["timestamp_utc"] for row in rows)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: energyforecast-backtest
+          path: |
+            artifacts/backtest.json
+            artifacts/backtest.md
+          if-no-files-found: error

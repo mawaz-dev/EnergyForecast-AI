@@ -44,3 +44,14 @@ python -m energyforecast forecast artifacts/demo --method seasonal168 --horizon 
 Forecast using persistence, daily/weekly seasonal repetition or the
 historical hour-of-week mean. Each prediction uses only observations
 available at the forecast origin. [Forecast methodology](docs/forecast.md).
+
+## Patch 03 — Chronological backtesting
+
+```sh
+python -m energyforecast backtest artifacts/demo --initial-hours 1440 --horizon 24 --output artifacts/backtest.json --report artifacts/backtest.md
+```
+
+Evaluate four predictors on matched, disjoint held-out target windows.
+Compare MAE, RMSE, bias, WAPE and MAPE, with prediction-level evidence
+and per-lead scores. [Methodology](docs/evaluation.md) ·
+[Measured synthetic baseline results](docs/baseline-results.md).
