@@ -1,3 +1,36 @@
 # EnergyForecast AI
 
 Research prototype for energy consumption forecasting and analytics using reproducible synthetic hourly demand data.
+
+## Roadmap
+
+1. Reproducible hourly dataset and integrity validation.
+2. Multi-step baseline forecasting.
+3. Chronological backtesting and forecast metrics.
+4. Learned regularized demand model.
+5. Feature and model serialization.
+6. Residual analysis and forecast intervals.
+7. Validated external CSV import.
+8. SQLite forecast experiment storage.
+9. Read-only analytics API.
+10. Responsive interactive dashboard.
+11. Native C++ performance benchmark.
+12. Reproducible demo and visual media.
+13. Local container deployment.
+14. Matched research study.
+15. Audited source distribution.
+
+## Patch 01 — Reproducible hourly data
+
+Python 3.12; no third-party dependencies for the core.
+
+```sh
+python -m energyforecast generate artifacts/demo --seed 2026 --days 90
+python -m energyforecast verify artifacts/demo
+python -m unittest discover -s tests -v
+```
+
+The generator creates timestamped synthetic energy consumption and
+temperature observations, with an exact SHA-256 manifest and deterministic
+replay validation. The site and load patterns are entirely fictional.
+See [dataset contract and units](docs/dataset.md).
