@@ -13,12 +13,30 @@ def main(argv=None):
     generate.add_argument("--days", type=int, default=90)
     verify = commands.add_parser("verify", help="Replay and verify a synthetic dataset")
     verify.add_argument("directory")
+    from energyforecast.forecast import METHODS, forecast_prefix
+    predict = commands.add_parser("forecast", help="Forecast future hours from an observed prefix")
+    predict.add_argument("directory")
+    predict.add_argument("--history-hours", type=int, help="Optional cutoff; defaults to all observed rows")
+    predict.add_argument("--horizon", type=int, default=24)
+    predict.add_argument("--method", choices=METHODS, default="seasonal168")
+    predict.add_argument("--output", help="Write result to a new JSON file")
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
             result = export_dataset(args.directory, args.seed, args.days)
-        else:
+        elif args.command == "verify":
             result, _ = read_verified(args.directory)
+        else:
+            from pathlib import Path
+            from energyforecast.dataset import canonical
+            manifest, rows = read_verified(args.directory)
+            cutoff = len(rows) if args.history_hours is None else args.history_hours
+            result = forecast_prefix(rows, cutoff, args.horizon, args.method)
+            result["synthetic_only"] = True
+            result["dataset_sha256"] = manifest["files"]["observations.csv"]["sha256"]
+            if args.output:
+                with Path(args.output).open("xb") as stream:
+                    stream.write(canonical(result))
         print(json.dumps(result, indent=2, sort_keys=True))
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

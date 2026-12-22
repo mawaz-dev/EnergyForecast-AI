@@ -34,3 +34,13 @@ The generator creates timestamped synthetic energy consumption and
 temperature observations, with an exact SHA-256 manifest and deterministic
 replay validation. The site and load patterns are entirely fictional.
 See [dataset contract and units](docs/dataset.md).
+
+## Patch 02 — Multi-step baseline forecasting
+
+```sh
+python -m energyforecast forecast artifacts/demo --method seasonal168 --horizon 48 --output artifacts/forecast.json
+```
+
+Forecast using persistence, daily/weekly seasonal repetition or the
+historical hour-of-week mean. Each prediction uses only observations
+available at the forecast origin. [Forecast methodology](docs/forecast.md).

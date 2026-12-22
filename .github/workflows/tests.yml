@@ -22,3 +22,18 @@ jobs:
           name: energyforecast-synthetic-dataset
           path: artifacts/demo/
           if-no-files-found: error
+      - run: python -m energyforecast forecast artifacts/demo --method seasonal168 --horizon 48 --output artifacts/forecast.json
+      - run: |
+          python - <<'PY'
+          import json
+          result = json.load(open("artifacts/forecast.json"))
+          assert result["horizon_hours"] == 48
+          assert result["history_hours"] == 2160
+          assert len(result["predictions"]) == 48
+          assert result["predictions"][0]["lead_hours"] == 1
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: energyforecast-baseline-predictions
+          path: artifacts/forecast.json
+          if-no-files-found: error
