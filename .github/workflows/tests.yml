@@ -85,3 +85,22 @@ jobs:
             artifacts/ridge.json
             artifacts/model-forecast.json
           if-no-files-found: error
+      - run: python -m energyforecast interval-study artifacts/demo --coverage 90 --output artifacts/intervals.json --report artifacts/intervals.md
+      - run: cmp docs/interval-results.md artifacts/intervals.md
+      - run: |
+          python - <<'PY'
+          import json
+          data = json.load(open("artifacts/intervals.json"))
+          assert data["training_end_utc"] < data["calibration_start_utc"]
+          assert data["calibration_end_utc"] < data["test_start_utc"]
+          assert len(data["calibration_records"]) == len(data["test_records"]) == 720
+          assert data["overall"]["covered"] == sum(r["covered"] for r in data["test_records"])
+          assert all(0 <= r["lower_wh"] <= r["predicted_energy_wh"] <= r["upper_wh"] for r in data["test_records"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: energyforecast-interval-study
+          path: |
+            artifacts/intervals.json
+            artifacts/intervals.md
+          if-no-files-found: error
