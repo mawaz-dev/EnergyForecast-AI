@@ -20,12 +20,34 @@ def main(argv=None):
     predict.add_argument("--horizon", type=int, default=24)
     predict.add_argument("--method", choices=METHODS, default="seasonal168")
     predict.add_argument("--output", help="Write result to a new JSON file")
+    evaluate = commands.add_parser("backtest", help="Compare baselines on chronological held-out windows")
+    evaluate.add_argument("directory")
+    evaluate.add_argument("--initial-hours", type=int)
+    evaluate.add_argument("--horizon", type=int, default=24)
+    evaluate.add_argument("--stride", type=int)
+    evaluate.add_argument("--methods", choices=METHODS, nargs="+", default=list(METHODS))
+    evaluate.add_argument("--output", help="Write full evidence to a fresh JSON file")
+    evaluate.add_argument("--report", help="Write summary to a fresh Markdown file")
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
             result = export_dataset(args.directory, args.seed, args.days)
         elif args.command == "verify":
             result, _ = read_verified(args.directory)
+        elif args.command == "backtest":
+            from pathlib import Path
+            from energyforecast.dataset import canonical
+            from energyforecast.evaluation import backtest, markdown
+            manifest, rows = read_verified(args.directory)
+            result = backtest(rows, args.initial_hours, args.horizon, args.stride, args.methods)
+            result["synthetic_only"] = True
+            result["dataset_sha256"] = manifest["files"]["observations.csv"]["sha256"]
+            if args.output:
+                with Path(args.output).open("xb") as stream:
+                    stream.write(canonical(result))
+            if args.report:
+                with Path(args.report).open("x", encoding="utf-8", newline="\n") as stream:
+                    stream.write(markdown(result))
         else:
             from pathlib import Path
             from energyforecast.dataset import canonical
