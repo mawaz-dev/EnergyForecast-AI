@@ -5,7 +5,8 @@ from datetime import timedelta, timezone
 from energyforecast.dataset import Observation, timestamp
 
 METHODS = ("persistence", "seasonal24", "seasonal168", "hour_of_week_mean")
-MIN_HISTORY = {"persistence": 1, "seasonal24": 24, "seasonal168": 168, "hour_of_week_mean": 168}
+ALL_METHODS = (*METHODS, "ridge_weekly")
+MIN_HISTORY = {"persistence": 1, "seasonal24": 24, "seasonal168": 168, "hour_of_week_mean": 168, "ridge_weekly": 336}
 MAX_HORIZON = 168
 
 
@@ -29,13 +30,16 @@ def forecast(history, horizon=24, method="seasonal168"):
     the observed rows for the relevant UTC weekday/hour.
     """
     history = tuple(history)
-    if method not in METHODS:
-        raise ValueError("Unknown baseline method")
+    if method not in ALL_METHODS:
+        raise ValueError("Unknown forecasting method")
     if type(horizon) is not int or not 1 <= horizon <= MAX_HORIZON:
         raise ValueError(f"Horizon must be in [1,{MAX_HORIZON}] hours")
     validate_history(history)
     if len(history) < MIN_HISTORY[method]:
         raise ValueError(f"{method} requires at least {MIN_HISTORY[method]} observed hours")
+    if method == "ridge_weekly":
+        from energyforecast.learned import fit_forecast
+        return fit_forecast(history, horizon)
     last = history[-1].timestamp
     values = [row.energy_wh for row in history]
     groups = defaultdict(list)

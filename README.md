@@ -55,3 +55,14 @@ Evaluate four predictors on matched, disjoint held-out target windows.
 Compare MAE, RMSE, bias, WAPE and MAPE, with prediction-level evidence
 and per-lead scores. [Methodology](docs/evaluation.md) ·
 [Measured synthetic baseline results](docs/baseline-results.md).
+
+## Patch 04 — Learned weekly-lag ridge model
+
+```sh
+python -m energyforecast forecast artifacts/demo --method ridge_weekly --horizon 48
+```
+
+Fit a regularized regression model from past-only calendar, trend and
+weekly-lag features. Compare it with the four existing baselines on matched
+held-out windows. [Model methodology](docs/learned.md) ·
+[Measured comparison](docs/learned-results.md).

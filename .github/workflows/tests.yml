@@ -58,3 +58,12 @@ jobs:
             artifacts/backtest.json
             artifacts/backtest.md
           if-no-files-found: error
+      - run: python -m energyforecast backtest artifacts/demo --initial-hours 1440 --horizon 24 --methods persistence seasonal24 seasonal168 hour_of_week_mean ridge_weekly --output artifacts/learned-backtest.json --report artifacts/learned-backtest.md
+      - run: cmp docs/learned-results.md artifacts/learned-backtest.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: energyforecast-learned-comparison
+          path: |
+            artifacts/learned-backtest.json
+            artifacts/learned-backtest.md
+          if-no-files-found: error

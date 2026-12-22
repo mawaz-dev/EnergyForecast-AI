@@ -3,7 +3,7 @@ from collections import defaultdict
 from math import sqrt
 
 from energyforecast.dataset import timestamp
-from energyforecast.forecast import METHODS, MAX_HORIZON, MIN_HISTORY, forecast_prefix, validate_history
+from energyforecast.forecast import ALL_METHODS, METHODS, MAX_HORIZON, MIN_HISTORY, forecast_prefix, validate_history
 
 
 def metrics(actual, predicted):
@@ -39,8 +39,8 @@ def backtest(rows, initial_hours=None, horizon=24, stride=None, methods=METHODS)
     rows = tuple(rows)
     validate_history(rows)
     methods = tuple(methods)
-    if not methods or len(set(methods)) != len(methods) or any(m not in METHODS for m in methods):
-        raise ValueError("Select distinct supported baseline methods")
+    if not methods or len(set(methods)) != len(methods) or any(m not in ALL_METHODS for m in methods):
+        raise ValueError("Select distinct supported forecasting methods")
     if type(horizon) is not int or not 1 <= horizon <= MAX_HORIZON:
         raise ValueError("Invalid evaluation horizon")
     stride = horizon if stride is None else stride
@@ -86,7 +86,7 @@ def backtest(rows, initial_hours=None, horizon=24, stride=None, methods=METHODS)
 
 
 def markdown(report):
-    lines = ["# Generated baseline comparison", "",
+    lines = ["# Generated learned-model comparison" if "ridge_weekly" in report["methods"] else "# Generated baseline comparison", "",
              f"Initial observed history: {report['initial_history_hours']} hours.",
              f"Forecast horizon: {report['horizon_hours']} hours; "
              f"{len(report['windows'])} disjoint origins; "
