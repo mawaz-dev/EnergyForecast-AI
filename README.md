@@ -66,3 +66,14 @@ Fit a regularized regression model from past-only calendar, trend and
 weekly-lag features. Compare it with the four existing baselines on matched
 held-out windows. [Model methodology](docs/learned.md) ·
 [Measured comparison](docs/learned-results.md).
+
+## Patch 05 — Portable model serialization
+
+```sh
+python -m energyforecast train-model artifacts/demo artifacts/ridge.json --history-hours 1440
+python -m energyforecast predict-model artifacts/demo artifacts/ridge.json --history-hours 1440 --horizon 24
+```
+
+A bounded, versioned JSON model stores exact feature order, coefficients,
+units and training provenance with SHA-256 verification. No executable
+deserialization. [Serialization and reuse guide](docs/model-io.md).
