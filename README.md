@@ -77,3 +77,14 @@ python -m energyforecast predict-model artifacts/demo artifacts/ridge.json --his
 A bounded, versioned JSON model stores exact feature order, coefficients,
 units and training provenance with SHA-256 verification. No executable
 deserialization. [Serialization and reuse guide](docs/model-io.md).
+
+## Patch 06 — Residual analysis and forecast intervals
+
+```sh
+python -m energyforecast interval-study artifacts/demo --coverage 90 --output artifacts/intervals.json --report artifacts/intervals.md
+```
+
+Freeze a trained model, calibrate lead-specific absolute residual radii
+on a separate period, then report observed test interval coverage,
+width, point error and interval score. [Methodology](docs/intervals.md) ·
+[Measured coverage](docs/interval-results.md).

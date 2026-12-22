@@ -5,4 +5,5 @@
 - Patch 03: rolling-origin backtesting, disjoint holdout windows, matched evidence, pooled and lead-specific MAE/RMSE/bias/percentage metrics, measured report and reproducibility CI.
 - Patch 04: deterministic learned ridge regression, observed weekly lag and calendar features, chronological matched evaluation, provenance and leakage tests.
 - Patch 05: canonical versioned model JSON, feature and unit contract, digest and training prefix validation, safe loader, train/predict CLI and exact round-trip tests.
-- Next: residual analysis and forecast intervals.
+- Patch 06: separate chronological train/calibration/test periods, frozen lead-wise residual intervals, test coverage/width/score, raw evidence and leakage tests.
+- Next: validated external CSV import.

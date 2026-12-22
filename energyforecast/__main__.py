@@ -39,6 +39,14 @@ def main(argv=None):
     reuse.add_argument("--history-hours", type=int)
     reuse.add_argument("--horizon", type=int, default=24)
     reuse.add_argument("--output", help="Write result to a fresh JSON file")
+    interval = commands.add_parser("interval-study", help="Calibrate and evaluate forecast intervals chronologically")
+    interval.add_argument("directory")
+    interval.add_argument("--train-hours", type=int, default=720)
+    interval.add_argument("--calibration-hours", type=int, default=720)
+    interval.add_argument("--horizon", type=int, default=24)
+    interval.add_argument("--coverage", type=int, default=90)
+    interval.add_argument("--output", help="Write evidence to a fresh JSON file")
+    interval.add_argument("--report", help="Write summary to a fresh Markdown file")
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
@@ -65,6 +73,20 @@ def main(argv=None):
                 if args.output:
                     with Path(args.output).open("xb") as stream:
                         stream.write(canonical(result))
+        elif args.command == "interval-study":
+            from pathlib import Path
+            from energyforecast.dataset import canonical
+            from energyforecast.intervals import interval_study, markdown
+            manifest, rows = read_verified(args.directory)
+            result = interval_study(rows, args.train_hours, args.calibration_hours, args.horizon, args.coverage)
+            result["synthetic_only"] = True
+            result["dataset_sha256"] = manifest["files"]["observations.csv"]["sha256"]
+            if args.output:
+                with Path(args.output).open("xb") as stream:
+                    stream.write(canonical(result))
+            if args.report:
+                with Path(args.report).open("x", encoding="utf-8", newline="\n") as stream:
+                    stream.write(markdown(result))
         elif args.command == "backtest":
             from pathlib import Path
             from energyforecast.dataset import canonical
