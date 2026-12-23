@@ -10,4 +10,5 @@
 - Patch 08: SQLite experiment ledger, content-addressed full evidence, deduplication, read-only queries and tests.
 - Patch 09: loopback read-only analytics API, paginated evidence, run summaries and HTTP integration tests.
 - Patch 10: responsive local dashboard, method selection, metrics, Canvas demand chart, interval bands, accessible evidence table and HTTP asset checks.
-- Next: native C++ benchmark.
+- Patch 11: bounded C++17 statistics kernel, Python parity and timing harness, compiler-based tests.
+- Next: reproducible demo and visual media.
