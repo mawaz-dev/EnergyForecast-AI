@@ -1,18 +1,23 @@
 import argparse
 import json
 
-from energyforecast.dataset import export_dataset, read_verified
+from energyforecast.dataset import export_dataset
+from energyforecast.external import import_csv, read_dataset
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="EnergyForecast synthetic research")
+    parser = argparse.ArgumentParser(description="EnergyForecast research prototype")
     commands = parser.add_subparsers(dest="command", required=True)
     generate = commands.add_parser("generate", help="Create a fresh synthetic hourly dataset")
     generate.add_argument("directory")
     generate.add_argument("--seed", type=int, default=2026)
     generate.add_argument("--days", type=int, default=90)
-    verify = commands.add_parser("verify", help="Replay and verify a synthetic dataset")
+    verify = commands.add_parser("verify", help="Verify a synthetic or imported dataset")
     verify.add_argument("directory")
+    imported = commands.add_parser("import-csv", help="Validate external hourly CSV without asserting authenticity")
+    imported.add_argument("csv")
+    imported.add_argument("directory")
+    imported.add_argument("--source", required=True)
     from energyforecast.forecast import ALL_METHODS, METHODS, forecast_prefix
     predict = commands.add_parser("forecast", help="Forecast future hours from an observed prefix")
     predict.add_argument("directory")
@@ -51,14 +56,16 @@ def main(argv=None):
     try:
         if args.command == "generate":
             result = export_dataset(args.directory, args.seed, args.days)
+        elif args.command == "import-csv":
+            result = import_csv(args.csv, args.directory, args.source)
         elif args.command == "verify":
-            result, _ = read_verified(args.directory)
+            result, _ = read_dataset(args.directory)
         elif args.command in ("train-model", "predict-model"):
             from pathlib import Path
             from energyforecast.dataset import canonical
             from energyforecast.learned import fit, predict
             from energyforecast.model_io import read_model, write_model
-            manifest, rows = read_verified(args.directory)
+            manifest, rows = read_dataset(args.directory)
             cutoff = len(rows) if args.history_hours is None else args.history_hours
             if not 1 <= cutoff <= len(rows):
                 raise ValueError("History hours must select a non-empty observed prefix")
@@ -68,7 +75,8 @@ def main(argv=None):
                 model, digest = read_model(args.model)
                 result = predict(model, rows[:cutoff], args.horizon)
                 result["model_sha256"] = digest
-                result["synthetic_only"] = True
+                result["synthetic_only"] = manifest["synthetic_only"]
+                result["provenance"] = manifest.get("provenance", "synthetic_seed_replay")
                 result["dataset_sha256"] = manifest["files"]["observations.csv"]["sha256"]
                 if args.output:
                     with Path(args.output).open("xb") as stream:
@@ -77,9 +85,10 @@ def main(argv=None):
             from pathlib import Path
             from energyforecast.dataset import canonical
             from energyforecast.intervals import interval_study, markdown
-            manifest, rows = read_verified(args.directory)
+            manifest, rows = read_dataset(args.directory)
             result = interval_study(rows, args.train_hours, args.calibration_hours, args.horizon, args.coverage)
-            result["synthetic_only"] = True
+            result["synthetic_only"] = manifest["synthetic_only"]
+            result["provenance"] = manifest.get("provenance", "synthetic_seed_replay")
             result["dataset_sha256"] = manifest["files"]["observations.csv"]["sha256"]
             if args.output:
                 with Path(args.output).open("xb") as stream:
@@ -91,9 +100,10 @@ def main(argv=None):
             from pathlib import Path
             from energyforecast.dataset import canonical
             from energyforecast.evaluation import backtest, markdown
-            manifest, rows = read_verified(args.directory)
+            manifest, rows = read_dataset(args.directory)
             result = backtest(rows, args.initial_hours, args.horizon, args.stride, args.methods)
-            result["synthetic_only"] = True
+            result["synthetic_only"] = manifest["synthetic_only"]
+            result["provenance"] = manifest.get("provenance", "synthetic_seed_replay")
             result["dataset_sha256"] = manifest["files"]["observations.csv"]["sha256"]
             if args.output:
                 with Path(args.output).open("xb") as stream:
@@ -104,10 +114,11 @@ def main(argv=None):
         else:
             from pathlib import Path
             from energyforecast.dataset import canonical
-            manifest, rows = read_verified(args.directory)
+            manifest, rows = read_dataset(args.directory)
             cutoff = len(rows) if args.history_hours is None else args.history_hours
             result = forecast_prefix(rows, cutoff, args.horizon, args.method)
-            result["synthetic_only"] = True
+            result["synthetic_only"] = manifest["synthetic_only"]
+            result["provenance"] = manifest.get("provenance", "synthetic_seed_replay")
             result["dataset_sha256"] = manifest["files"]["observations.csv"]["sha256"]
             if args.output:
                 with Path(args.output).open("xb") as stream:

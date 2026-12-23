@@ -97,5 +97,7 @@ def markdown(report):
         row = report["methods"][method]["overall"]
         lines.append("| " + " | ".join([method, *(f"{row[key]:.3f}" if row[key] is not None else "undefined"
                                                   for key in ("mae_wh", "rmse_wh", "bias_wh", "wape_percent"))]) + " |")
-    lines += ["", "Positive bias means overprediction. Results are descriptive for the verified synthetic dataset only.", ""]
+    lines += ["", ("Positive bias means overprediction. Results are descriptive for the verified synthetic dataset only."
+               if report.get("synthetic_only", True) else
+               "Positive bias means overprediction. Imported observations have unverified external provenance."), ""]
     return "\n".join(lines)
