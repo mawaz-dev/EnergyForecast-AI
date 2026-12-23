@@ -130,3 +130,15 @@ With the local server running, open **http://127.0.0.1:8765/**.
 Choose an experiment and method, examine full-run error metrics and
 page through held-out predictions with actual/forecast lines and interval
 bands. The dashboard uses plain HTML, CSS and JavaScript with no CDN.
+
+## Patch 11 — Native C++ metric benchmark
+
+```sh
+g++ -std=c++17 -O2 -Wall -Wextra native/metrics.cpp -o artifacts/metrics
+python -m energyforecast.benchmark artifacts/metrics artifacts/demo --repeats 500
+```
+
+Compare Python and C++ sufficient-statistics kernels using identical
+held-out synthetic observations. Exact integer parity is checked before
+reporting kernel timings. These are local timings, not end-to-end speedups.
+[Benchmark method](docs/benchmark.md).
