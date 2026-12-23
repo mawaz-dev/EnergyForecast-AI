@@ -88,3 +88,16 @@ Freeze a trained model, calibrate lead-specific absolute residual radii
 on a separate period, then report observed test interval coverage,
 width, point error and interval score. [Methodology](docs/intervals.md) ·
 [Measured coverage](docs/interval-results.md).
+
+## Patch 07 — Validated external CSV import
+
+```sh
+python -m energyforecast import-csv meter.csv artifacts/meter --source "Lab meter export"
+python -m energyforecast verify artifacts/meter
+python -m energyforecast forecast artifacts/meter --method seasonal168
+```
+
+Import contiguous UTC hourly readings with exact units, numeric bounds and
+content-integrity verification. Imported data is explicitly **unverified
+external provenance**; a checksum is not proof of authenticity.
+[CSV contract](docs/external-import.md).
