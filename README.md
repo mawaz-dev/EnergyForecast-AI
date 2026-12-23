@@ -101,3 +101,15 @@ Import contiguous UTC hourly readings with exact units, numeric bounds and
 content-integrity verification. Imported data is explicitly **unverified
 external provenance**; a checksum is not proof of authenticity.
 [CSV contract](docs/external-import.md).
+
+## Patch 08 — SQLite experiment storage
+
+```sh
+python -m energyforecast record artifacts/demo artifacts/runs.db
+python -m energyforecast record artifacts/demo artifacts/runs.db --kind interval
+python -m energyforecast runs artifacts/runs.db
+```
+
+The database stores reproducible evidence, provenance and an immutable
+content-derived run ID. Repeating an identical experiment does not add
+duplicate rows. [Storage contract](docs/storage.md).
