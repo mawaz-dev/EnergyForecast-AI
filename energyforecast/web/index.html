@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EnergyForecast | Analytics</title><link rel="stylesheet" href="/dashboard.css">
+<script src="/dashboard.js" defer></script></head>
+<body>
+<header><div class="brand"><span class="mark">↯</span> EnergyForecast <small>Research analytics</small></div><span class="local">LOCAL DATABASE</span></header>
+<main>
+  <div class="intro"><div><h1>Forecast performance</h1><p>Explore saved experiments and held-out hourly demand predictions.</p></div><button id="reload">Refresh runs</button></div>
+  <div class="controls"><label>Experiment<select id="run" disabled><option>Loading…</option></select></label>
+    <label>Forecast method<select id="method" disabled></select></label></div>
+  <p id="status" role="status" aria-live="polite">Loading experiments…</p>
+  <section id="results" hidden>
+    <div id="meta" class="meta"></div>
+    <div id="metrics" class="metrics"></div>
+    <section class="panel"><div class="panelhead"><div><h2>Actual vs predicted</h2><p id="range"></p></div><div class="legend"><span class="actual">Actual</span><span class="predicted">Forecast</span><span id="interval-key" hidden>Interval</span></div></div>
+      <canvas id="chart" role="img" aria-label="Line chart of held-out actual and predicted hourly consumption; exact values are in the following table."></canvas>
+      <div class="paging"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+    </section>
+    <section class="panel"><h2>Prediction evidence</h2><div class="scroll"><table><thead><tr><th scope="col">UTC target</th><th scope="col">Lead (h)</th><th scope="col">Actual (Wh)</th><th scope="col">Forecast (Wh)</th><th scope="col">Error (Wh)</th><th scope="col">Interval (Wh)</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+  </section>
+</main><footer>Research prototype · Results are not operational energy advice.</footer>
+</body></html>

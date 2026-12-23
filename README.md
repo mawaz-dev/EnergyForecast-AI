@@ -123,3 +123,10 @@ curl http://127.0.0.1:8765/api/runs
 
 Browse saved run summaries and bounded prediction pages on loopback.
 [API endpoints](docs/api.md).
+
+## Patch 10 — Interactive dashboard
+
+With the local server running, open **http://127.0.0.1:8765/**.
+Choose an experiment and method, examine full-run error metrics and
+page through held-out predictions with actual/forecast lines and interval
+bands. The dashboard uses plain HTML, CSS and JavaScript with no CDN.

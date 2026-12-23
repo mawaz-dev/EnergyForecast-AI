@@ -1,6 +1,6 @@
 """Loopback-only analytics API with read-only, bounded SQLite queries."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import json
+from pathlib import Path
 import sqlite3
 from urllib.parse import parse_qs, urlsplit
 
@@ -65,6 +65,11 @@ def route(database, target):
                  "records": series[offset:offset+limit], **meta}
 
 
+ASSETS = {"/": ("index.html", "text/html; charset=utf-8"),
+          "/dashboard.css": ("dashboard.css", "text/css; charset=utf-8"),
+          "/dashboard.js": ("dashboard.js", "text/javascript; charset=utf-8")}
+
+
 def handler_for(database):
     class Handler(BaseHTTPRequestHandler):
         def respond(self, status, value):
@@ -81,6 +86,18 @@ def handler_for(database):
             port = self.server.server_port
             if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
                 self.respond(403, {"error": "Loopback Host required"})
+                return
+            if self.path in ASSETS:
+                name, content_type = ASSETS[self.path]
+                data = (Path(__file__).parent / "web" / name).read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", content_type)
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(data)
                 return
             try:
                 status, value = route(database, self.path)
