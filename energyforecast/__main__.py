@@ -1,5 +1,6 @@
 import argparse
 import json
+import sqlite3
 
 from energyforecast.dataset import export_dataset
 from energyforecast.external import import_csv, read_dataset
@@ -52,12 +53,34 @@ def main(argv=None):
     interval.add_argument("--coverage", type=int, default=90)
     interval.add_argument("--output", help="Write evidence to a fresh JSON file")
     interval.add_argument("--report", help="Write summary to a fresh Markdown file")
+    stored = commands.add_parser("record", help="Generate and save a verified experiment to SQLite")
+    stored.add_argument("directory")
+    stored.add_argument("database")
+    stored.add_argument("--kind", choices=("backtest", "interval"), default="backtest")
+    stored.add_argument("--initial-hours", type=int, default=1440)
+    stored.add_argument("--horizon", type=int, default=24)
+    stored.add_argument("--train-hours", type=int, default=720)
+    stored.add_argument("--calibration-hours", type=int, default=720)
+    stored.add_argument("--coverage", type=int, default=90)
+    runs = commands.add_parser("runs", help="List saved experiments")
+    runs.add_argument("database")
+    runs.add_argument("--limit", type=int, default=50)
+    runs.add_argument("--offset", type=int, default=0)
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
             result = export_dataset(args.directory, args.seed, args.days)
         elif args.command == "import-csv":
             result = import_csv(args.csv, args.directory, args.source)
+        elif args.command == "record":
+            from energyforecast.store import record
+            result = {"id": record(args.database, args.directory, args.kind,
+                                   initial_hours=args.initial_hours, horizon=args.horizon,
+                                   train_hours=args.train_hours, calibration_hours=args.calibration_hours,
+                                   coverage=args.coverage)}
+        elif args.command == "runs":
+            from energyforecast.store import list_runs
+            result = list_runs(args.database, args.limit, args.offset)
         elif args.command == "verify":
             result, _ = read_dataset(args.directory)
         elif args.command in ("train-model", "predict-model"):
@@ -124,7 +147,7 @@ def main(argv=None):
                 with Path(args.output).open("xb") as stream:
                     stream.write(canonical(result))
         print(json.dumps(result, indent=2, sort_keys=True))
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, sqlite3.Error) as exc:
         parser.error(str(exc))
 
 

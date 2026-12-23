@@ -7,4 +7,5 @@
 - Patch 05: canonical versioned model JSON, feature and unit contract, digest and training prefix validation, safe loader, train/predict CLI and exact round-trip tests.
 - Patch 06: separate chronological train/calibration/test periods, frozen lead-wise residual intervals, test coverage/width/score, raw evidence and leakage tests.
 - Patch 07: bounded external CSV ingestion, canonical manifest, chronological validation and explicit unverified provenance.
-- Next: SQLite experiment storage.
+- Patch 08: SQLite experiment ledger, content-addressed full evidence, deduplication, read-only queries and tests.
+- Next: read-only analytics API.
