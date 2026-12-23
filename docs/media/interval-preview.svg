@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="420" viewBox="0 0 880 420" role="img" aria-labelledby="title description">
+<title id="title">Synthetic test demand and forecast interval</title>
+<desc id="description">The first 24 held-out hours of the frozen ridge model interval study; actual consumption, predicted consumption and calibrated bounds in Wh.</desc>
+<rect width="880" height="420" rx="18" fill="#101b29"/>
+<g font-family="system-ui,sans-serif" fill="#eaf3fb">
+<text x="30" y="36" font-size="22" font-weight="700">Synthetic hourly demand: held-out forecast</text>
+<text x="30" y="60" font-size="13" fill="#b4c7d8">Frozen ridge model · 90% nominal interval · 82.1% observed coverage across test hours</text>
+<text x="30" y="83" font-size="12" fill="#b4c7d8">Wh per hour</text>
+<line x1="72" y1="342.00" x2="852" y2="342.00" stroke="#314358"/>
+<text x="62" y="346.00" font-size="12" text-anchor="end" fill="#b4c7d8">0</text>
+<line x1="72" y1="292.40" x2="852" y2="292.40" stroke="#314358"/>
+<text x="62" y="296.40" font-size="12" text-anchor="end" fill="#b4c7d8">500</text>
+<line x1="72" y1="242.80" x2="852" y2="242.80" stroke="#314358"/>
+<text x="62" y="246.80" font-size="12" text-anchor="end" fill="#b4c7d8">1000</text>
+<line x1="72" y1="193.20" x2="852" y2="193.20" stroke="#314358"/>
+<text x="62" y="197.20" font-size="12" text-anchor="end" fill="#b4c7d8">1500</text>
+<line x1="72" y1="143.60" x2="852" y2="143.60" stroke="#314358"/>
+<text x="62" y="147.60" font-size="12" text-anchor="end" fill="#b4c7d8">2000</text>
+<line x1="72" y1="94.00" x2="852" y2="94.00" stroke="#314358"/>
+<text x="62" y="98.00" font-size="12" text-anchor="end" fill="#b4c7d8">2500</text>
+<polygon points="72.00,232.38 105.91,240.92 139.83,245.38 173.74,241.01 207.65,240.82 241.57,225.64 275.48,195.48 309.39,159.47 343.30,155.21 377.22,176.83 411.13,182.88 445.04,182.78 478.96,169.79 512.87,168.70 546.78,174.25 580.70,180.20 614.61,156.00 648.52,127.33 682.43,102.63 716.35,98.96 750.26,107.99 784.17,155.01 818.09,186.36 852.00,222.96 852.00,246.77 818.09,211.95 784.17,173.06 750.26,130.80 716.35,120.78 682.43,124.65 648.52,147.37 614.61,178.82 580.70,200.44 546.78,205.40 512.87,202.62 478.96,191.02 445.04,202.23 411.13,205.70 377.22,195.88 343.30,177.43 309.39,186.45 275.48,216.71 241.57,249.84 207.65,270.18 173.74,269.39 139.83,270.58 105.91,262.54 72.00,262.94" fill="#a696db" opacity=".28"/>
+<polyline points="72.00,251.23 105.91,257.08 139.83,264.33 173.74,260.36 207.65,246.77 241.57,244.88 275.48,208.28 309.39,175.74 343.30,171.38 377.22,187.45 411.13,190.12 445.04,190.12 478.96,168.20 512.87,175.34 546.78,174.45 580.70,188.74 614.61,162.45 648.52,138.94 682.43,114.83 716.35,101.84 750.26,130.70 784.17,160.07 818.09,207.29 852.00,236.75" fill="none" stroke="#5ce3bf" stroke-width="3"/>
+<polyline points="72.00,247.66 105.91,251.73 139.83,257.98 173.74,255.20 207.65,255.50 241.57,237.74 275.48,206.10 309.39,172.96 343.30,166.32 377.22,186.36 411.13,194.29 445.04,192.51 478.96,180.40 512.87,185.66 546.78,189.83 580.70,190.32 614.61,167.41 648.52,137.35 682.43,113.64 716.35,109.87 750.26,119.40 784.17,164.04 818.09,199.15 852.00,234.86" fill="none" stroke="#77aaff" stroke-width="3"/>
+<text x="72.00" y="363" font-size="12" text-anchor="middle" fill="#b4c7d8">00:00</text>
+<text x="275.48" y="363" font-size="12" text-anchor="middle" fill="#b4c7d8">06:00</text>
+<text x="478.96" y="363" font-size="12" text-anchor="middle" fill="#b4c7d8">12:00</text>
+<text x="682.43" y="363" font-size="12" text-anchor="middle" fill="#b4c7d8">18:00</text>
+<text x="852.00" y="363" font-size="12" text-anchor="middle" fill="#b4c7d8">23:00</text>
+<text x="440" y="382" text-anchor="middle" font-size="12" fill="#b4c7d8">UTC hour</text>
+<line x1="44" y1="398" x2="74" y2="398" stroke="#5ce3bf" stroke-width="3"/><text x="82" y="402" font-size="13">Actual</text>
+<line x1="210" y1="398" x2="240" y2="398" stroke="#77aaff" stroke-width="3"/><text x="248" y="402" font-size="13">Forecast</text>
+<rect x="400" y="391" width="30" height="13" fill="#a696db" opacity=".5"/><text x="438" y="402" font-size="13">Calibrated interval</text>
+</g></svg>

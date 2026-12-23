@@ -142,3 +142,18 @@ Compare Python and C++ sufficient-statistics kernels using identical
 held-out synthetic observations. Exact integer parity is checked before
 reporting kernel timings. These are local timings, not end-to-end speedups.
 [Benchmark method](docs/benchmark.md).
+
+## Patch 12 — Reproducible demo and visual evidence
+
+```sh
+python -m energyforecast.demo artifacts/walkthrough
+python -m energyforecast serve artifacts/walkthrough/runs.db
+```
+
+Open http://127.0.0.1:8765/ to compare the two synthetic experiments.
+
+![Actual and predicted synthetic hourly demand with calibrated forecast intervals](docs/media/interval-preview.svg)
+
+The image is generated from the first 24 held-out hours of the saved interval
+experiment, not illustrative mock data. The [example summary](docs/media/demo-summary.json)
+and [walkthrough](docs/demo.md) document reproducibility, screenshots and limitations.
