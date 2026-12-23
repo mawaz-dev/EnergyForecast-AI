@@ -113,3 +113,13 @@ python -m energyforecast runs artifacts/runs.db
 The database stores reproducible evidence, provenance and an immutable
 content-derived run ID. Repeating an identical experiment does not add
 duplicate rows. [Storage contract](docs/storage.md).
+
+## Patch 09 — Local read-only analytics API
+
+```sh
+python -m energyforecast serve artifacts/runs.db --port 8765
+curl http://127.0.0.1:8765/api/runs
+```
+
+Browse saved run summaries and bounded prediction pages on loopback.
+[API endpoints](docs/api.md).

@@ -66,12 +66,19 @@ def main(argv=None):
     runs.add_argument("database")
     runs.add_argument("--limit", type=int, default=50)
     runs.add_argument("--offset", type=int, default=0)
+    api = commands.add_parser("serve", help="Serve read-only analytics on loopback")
+    api.add_argument("database")
+    api.add_argument("--port", type=int, default=8765)
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
             result = export_dataset(args.directory, args.seed, args.days)
         elif args.command == "import-csv":
             result = import_csv(args.csv, args.directory, args.source)
+        elif args.command == "serve":
+            from energyforecast.api import serve
+            serve(args.database, args.port)
+            return
         elif args.command == "record":
             from energyforecast.store import record
             result = {"id": record(args.database, args.directory, args.kind,
