@@ -8,4 +8,5 @@
 - Patch 06: separate chronological train/calibration/test periods, frozen lead-wise residual intervals, test coverage/width/score, raw evidence and leakage tests.
 - Patch 07: bounded external CSV ingestion, canonical manifest, chronological validation and explicit unverified provenance.
 - Patch 08: SQLite experiment ledger, content-addressed full evidence, deduplication, read-only queries and tests.
-- Next: read-only analytics API.
+- Patch 09: loopback read-only analytics API, paginated evidence, run summaries and HTTP integration tests.
+- Next: responsive interactive dashboard.
