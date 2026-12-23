@@ -11,4 +11,5 @@
 - Patch 09: loopback read-only analytics API, paginated evidence, run summaries and HTTP integration tests.
 - Patch 10: responsive local dashboard, method selection, metrics, Canvas demand chart, interval bands, accessible evidence table and HTTP asset checks.
 - Patch 11: bounded C++17 statistics kernel, Python parity and timing harness, compiler-based tests.
-- Next: reproducible demo and visual media.
+- Patch 12: deterministic two-run demo, actual forecast-evidence SVG, reproducible summary, optional browser capture script and end-to-end tests.
+- Next: local container deployment.
