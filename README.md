@@ -168,3 +168,15 @@ docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges -p 1
 The non-root, read-only demo image includes both reproducible synthetic
 experiments and an HTTP health check. Open http://127.0.0.1:8765/.
 [Deployment and smoke-test guide](docs/container.md).
+
+## Patch 14 — Matched multi-seed research evaluation
+
+```sh
+python -m energyforecast.study --output artifacts/study.json --report artifacts/study.md
+```
+
+Compare the five forecasting methods for 24- and 48-hour horizons across
+three deterministic synthetic replicates. Each horizon uses identical
+held-out hours across methods, with paired window comparisons against the
+weekly seasonal reference. [Study methodology](docs/research.md) ·
+[Measured results](docs/research-results.md).
