@@ -13,4 +13,5 @@
 - Patch 11: bounded C++17 statistics kernel, Python parity and timing harness, compiler-based tests.
 - Patch 12: deterministic two-run demo, actual forecast-evidence SVG, reproducible summary, optional browser capture script and end-to-end tests.
 - Patch 13: non-root local container, baked synthetic demo, read-only runtime, health probe, HTTP smoke and container CI.
-- Next: matched research study.
+- Patch 14: multiple seeds and horizons, exact matched target comparison, pooled scores, paired window outcomes, reproducibility tests and measured report.
+- Next: audited source distribution.

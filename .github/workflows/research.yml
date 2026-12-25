@@ -1,0 +1,25 @@
+name: Matched research study
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m energyforecast.study --output artifacts/study.json --report artifacts/study.md
+      - run: cmp docs/research-results.md artifacts/study.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matched-research-study
+          path: |
+            artifacts/study.json
+            artifacts/study.md
+          if-no-files-found: error
