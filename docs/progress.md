@@ -14,4 +14,4 @@
 - Patch 12: deterministic two-run demo, actual forecast-evidence SVG, reproducible summary, optional browser capture script and end-to-end tests.
 - Patch 13: non-root local container, baked synthetic demo, read-only runtime, health probe, HTTP smoke and container CI.
 - Patch 14: multiple seeds and horizons, exact matched target comparison, pooled scores, paired window outcomes, reproducibility tests and measured report.
-- Next: audited source distribution.
+- Patch 15: deterministic versioned source archive, manifest and link checks, archive tamper tests, extracted-source CI, actual browser capture and recording workflow.

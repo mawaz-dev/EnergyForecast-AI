@@ -1,0 +1,64 @@
+name: Source release and browser audit
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m energyforecast.release build --output dist/EnergyForecast-AI-1.0.0.zip
+          python -m energyforecast.release build --output artifacts/repeated.zip
+          cmp dist/EnergyForecast-AI-1.0.0.zip artifacts/repeated.zip
+          python -m energyforecast.release verify dist/EnergyForecast-AI-1.0.0.zip | tee dist/release-audit.json
+          python -m zipfile -e dist/EnergyForecast-AI-1.0.0.zip artifacts/unpacked
+          cd artifacts/unpacked
+          python -m unittest discover -s tests -v
+          python -m energyforecast.demo artifacts/demo
+          cmp docs/media/demo-summary.json artifacts/demo/summary.json
+          cmp docs/media/interval-preview.svg artifacts/demo/interval-preview.svg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EnergyForecast-AI-source-release
+          path: dist/
+          if-no-files-found: error
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m energyforecast.demo artifacts/browser-demo
+      - run: python scripts/capture_demo.py artifacts/browser-demo/runs.db artifacts/browser-media --video
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          import struct
+          root = Path("artifacts/browser-media")
+          for name in ("dashboard", "prediction-page", "interval-dashboard", "mobile-dashboard"):
+              p = root / (name + ".png")
+              content = p.read_bytes()
+              assert content[:8] == b"\x89PNG\r\n\x1a\n"
+              w, h = struct.unpack(">II", content[16:24])
+              assert (w, h) == ((390, 844) if name == "mobile-dashboard" else (1200, 850))
+          assert (root / "walkthrough.webm").stat().st_size > 10000
+          PY
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of json artifacts/browser-media/walkthrough.webm
+          ffmpeg -v error -i artifacts/browser-media/walkthrough.webm -f null -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EnergyForecast-AI-live-dashboard-media
+          path: artifacts/browser-media/
+          if-no-files-found: error
