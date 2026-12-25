@@ -1,5 +1,6 @@
 """Optional Playwright capture of the actual local dashboard; no external sites."""
 import argparse
+import re
 from pathlib import Path
 import subprocess
 import sqlite3
@@ -8,7 +9,7 @@ import sys
 from urllib.request import urlopen
 from time import sleep
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 def main():
@@ -56,13 +57,13 @@ def main():
             page.locator("#run").select_option(runs["backtest"])
             page.locator("#results").wait_for(state="visible")
             page.locator("#method").select_option("ridge_weekly")
-            page.wait_for_function("document.getElementById('status').textContent === ''")
+            expect(page.locator("#status")).to_have_text("")
             assert page.locator("#rows tr").count() == 100
             assert "ridge_weekly" == page.locator("#method").input_value()
             page.screenshot(path=str(out/"dashboard.png"))
             pause()
             page.locator("#next").click()
-            page.wait_for_function("document.getElementById('page').textContent.startsWith('101')")
+            expect(page.locator("#page")).to_have_text(re.compile(r"^101"))
             page.screenshot(path=str(out/"prediction-page.png"))
             pause()
             page.locator("#run").select_option(runs["interval"])
@@ -72,7 +73,7 @@ def main():
             page.screenshot(path=str(out/"interval-dashboard.png"))
             pause()
             page.set_viewport_size({"width": 390, "height": 844})
-            page.wait_for_function("document.documentElement.scrollWidth <= window.innerWidth")
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
             page.screenshot(path=str(out/"mobile-dashboard.png"))
             pause()
             assert not errors, errors
