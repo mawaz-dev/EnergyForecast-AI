@@ -180,3 +180,15 @@ three deterministic synthetic replicates. Each horizon uses identical
 held-out hours across methods, with paired window comparisons against the
 weekly seasonal reference. [Study methodology](docs/research.md) ·
 [Measured results](docs/research-results.md).
+
+## Patch 15 — Audited source distribution
+
+```sh
+python -m energyforecast.release build --output dist/EnergyForecast-AI-1.0.0.zip
+python -m energyforecast.release verify dist/EnergyForecast-AI-1.0.0.zip
+```
+
+The reproducible archive contains source, tests, documentation, local
+deployment configuration and a per-file SHA-256 manifest. CI tests the
+extracted source and captures the running dashboard with Chromium.
+[Source release and walkthrough guide](docs/release.md).
