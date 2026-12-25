@@ -117,11 +117,13 @@ def handler_for(database):
     return Handler
 
 
-def serve(database, port=8765):
+def serve(database, port=8765, *, bind="127.0.0.1"):
     list_runs(database, 1)
     if type(port) is not int or not 1024 <= port <= 65535:
         raise ValueError("Choose a port from 1024 to 65535")
-    with ThreadingHTTPServer(("127.0.0.1", port), handler_for(database)) as server:
+    if bind not in ("127.0.0.1", "0.0.0.0"):
+        raise ValueError("Unsupported bind address")
+    with ThreadingHTTPServer((bind, port), handler_for(database)) as server:
         print(f"Analytics API: http://127.0.0.1:{port}", flush=True)
         try:
             server.serve_forever()

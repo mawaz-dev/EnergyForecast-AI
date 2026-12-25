@@ -12,4 +12,5 @@
 - Patch 10: responsive local dashboard, method selection, metrics, Canvas demand chart, interval bands, accessible evidence table and HTTP asset checks.
 - Patch 11: bounded C++17 statistics kernel, Python parity and timing harness, compiler-based tests.
 - Patch 12: deterministic two-run demo, actual forecast-evidence SVG, reproducible summary, optional browser capture script and end-to-end tests.
-- Next: local container deployment.
+- Patch 13: non-root local container, baked synthetic demo, read-only runtime, health probe, HTTP smoke and container CI.
+- Next: matched research study.
