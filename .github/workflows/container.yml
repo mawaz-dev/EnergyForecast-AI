@@ -1,0 +1,28 @@
+name: Local container integration
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t energyforecast:ci .
+      - run: |
+          docker run -d --name forecast-ci --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8765:8765 energyforecast:ci
+          python3 scripts/smoke_container.py
+          test "$(docker exec forecast-ci id -u)" = 10001
+          test "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' forecast-ci)" = true
+          for i in $(seq 1 20); do
+            if [ "$(docker inspect -f '{{.State.Health.Status}}' forecast-ci)" = healthy ]; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - if: always()
+        run: docker logs forecast-ci || true
+      - if: always()
+        run: docker rm -f forecast-ci || true

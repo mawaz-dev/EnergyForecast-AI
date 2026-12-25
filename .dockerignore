@@ -1,0 +1,5 @@
+**
+!energyforecast/
+!energyforecast/**
+**/__pycache__/
+**/*.pyc

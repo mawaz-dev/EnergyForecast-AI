@@ -157,3 +157,14 @@ Open http://127.0.0.1:8765/ to compare the two synthetic experiments.
 The image is generated from the first 24 held-out hours of the saved interval
 experiment, not illustrative mock data. The [example summary](docs/media/demo-summary.json)
 and [walkthrough](docs/demo.md) document reproducibility, screenshots and limitations.
+
+## Patch 13 — Isolated local container deployment
+
+```sh
+docker build -t energyforecast:local .
+docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8765:8765 energyforecast:local
+```
+
+The non-root, read-only demo image includes both reproducible synthetic
+experiments and an HTTP health check. Open http://127.0.0.1:8765/.
+[Deployment and smoke-test guide](docs/container.md).
